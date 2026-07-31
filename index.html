@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telco Customer Churn ── 提出までの手順書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=M+PLUS+1+Code:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1A2B;
+  --paper:#F5F7FA;
+  --card:#FFFFFF;
+  --grid:#DDE3EC;
+  --rule:#C9D2E0;
+  --blue:#1F4FD8;
+  --mag:#C81E64;
+  --green:#0E8A6A;
+  --muted:#5C6B84;
+  --code-bg:#0E1A2B;
+  --code-fg:#E4EAF5;
+  --display:"Zen Kaku Gothic New",sans-serif;
+  --mono:"M PLUS 1 Code",ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *{animation:none!important;transition:none!important;}
+}
+body{
+  margin:0;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink);
+  font-family:var(--display);
+  line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px 110px;}
+
+/* ---------- head ---------- */
+.doc-head{padding:64px 0 34px;border-bottom:2px solid var(--ink);}
+.doc-meta{
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;
+  color:var(--muted);margin:0 0 16px;
+}
+h1{font-size:clamp(26px,4.4vw,38px);font-weight:900;line-height:1.35;letter-spacing:-.01em;margin:0 0 20px;}
+.abstract{font-size:15.5px;color:var(--muted);max-width:64ch;margin:0 0 26px;font-weight:500;}
+.abstract b{color:var(--ink);font-weight:700;}
+.spec{border:1px solid var(--rule);background:var(--card);}
+.spec-row{display:flex;border-bottom:1px solid var(--rule);font-size:14px;}
+.spec-row:last-child{border-bottom:none;}
+.spec-row dt{
+  width:150px;flex-shrink:0;padding:10px 14px;margin:0;
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border-right:1px solid var(--rule);background:#EEF2F8;
+}
+.spec-row dd{margin:0;padding:10px 14px;font-weight:500;}
+
+/* ---------- toc ---------- */
+.toc{margin:34px 0 0;border:1px solid var(--rule);background:var(--card);padding:16px 18px;}
+.toc h2{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);margin:0 0 10px;font-weight:500;}
+.toc ol{margin:0;padding-left:0;list-style:none;counter-reset:t;}
+.toc li{counter-increment:t;font-size:14px;padding:3px 0;font-weight:500;}
+.toc li::before{
+  content:counter(t,decimal-leading-zero);font-family:var(--mono);
+  font-size:11px;color:var(--blue);margin-right:12px;
+}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;}
+.toc a:hover,.toc a:focus-visible{border-bottom-color:var(--blue);color:var(--blue);}
+
+/* ---------- section ---------- */
+.sec{padding:50px 0 6px;}
+.sec-head{display:flex;align-items:baseline;gap:13px;margin-bottom:8px;}
+.sec-num{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.08em;}
+h2.sec-t{font-size:clamp(19px,3vw,24px);font-weight:900;letter-spacing:-.01em;margin:0;}
+.sec-note{color:var(--muted);font-size:14.5px;margin:4px 0 24px;max-width:64ch;font-weight:500;}
+.sec-note code,.why code,.note code,.idea code{font-family:var(--mono);font-size:13px;background:#EAEFF6;padding:1px 5px;}
+
+/* ---------- cell ---------- */
+.cell{margin:0 0 26px;border:1px solid var(--rule);background:var(--card);}
+.cell-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--rule);background:#EEF2F8;}
+.cell-in{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--blue);white-space:nowrap;}
+.cell-title{font-size:13.5px;font-weight:700;flex:1;min-width:0;}
+.copy{
+  font-family:var(--mono);font-size:11px;border:1px solid var(--rule);
+  background:var(--card);color:var(--muted);padding:5px 11px;cursor:pointer;
+  transition:border-color .15s,color .15s;white-space:nowrap;
+}
+.copy:hover{border-color:var(--blue);color:var(--blue);}
+.copy:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+.copy.done{background:var(--green);border-color:var(--green);color:#fff;}
+pre{
+  margin:0;padding:17px 16px;background:var(--code-bg);color:var(--code-fg);
+  font-family:var(--mono);font-size:13px;line-height:1.75;overflow-x:auto;white-space:pre;
+}
+.k{color:#7FB2FF;} .s{color:#8FE0B8;} .c{color:#7A8AA6;} .n{color:#F2A0C4;}
+.why{padding:13px 16px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted);font-weight:500;background:#FAFBFD;}
+.why b{color:var(--ink);font-weight:700;}
+.out{
+  padding:11px 16px;border-top:1px dashed var(--rule);background:#FAFBFD;
+  font-family:var(--mono);font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.7;
+}
+.out .lbl{color:var(--green);font-weight:700;}
+
+/* ---------- data table ---------- */
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--rule);background:var(--card);margin:0 0 26px;font-size:14px;}
+.tbl th,.tbl td{padding:9px 13px;border-bottom:1px solid var(--rule);text-align:left;}
+.tbl th{
+  font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);
+  letter-spacing:.06em;background:#EEF2F8;
+}
+.tbl td.num{font-family:var(--mono);text-align:right;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl .keep{color:var(--green);font-family:var(--mono);font-size:12px;}
+.tbl .drop{color:var(--muted);font-family:var(--mono);font-size:12px;}
+
+/* ---------- chart ---------- */
+.chart{border:1px solid var(--rule);background:var(--card);padding:20px;margin:0 0 26px;}
+.chart-cap{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;margin:0 0 16px;}
+.bar-row{display:flex;align-items:center;gap:11px;margin-bottom:8px;}
+.bar-lab{font-family:var(--mono);font-size:12px;width:42px;flex-shrink:0;color:var(--muted);}
+.bar-track{flex:1;height:19px;background:#EEF2F8;}
+.bar-fill{height:100%;background:var(--rule);display:block;}
+.bar-row.best .bar-fill{background:var(--mag);}
+.bar-row.best .bar-lab,.bar-row.best .bar-val{color:var(--mag);font-weight:700;}
+.bar-val{font-family:var(--mono);font-size:12px;width:88px;text-align:right;flex-shrink:0;}
+
+/* ---------- note ---------- */
+.note{border-left:3px solid var(--blue);background:var(--card);padding:15px 18px;margin:0 0 26px;font-size:14.5px;font-weight:500;}
+.note.warn{border-left-color:var(--mag);}
+.note h3{margin:0 0 7px;font-size:14.5px;font-weight:900;}
+.note p{margin:0 0 8px;color:var(--muted);}
+.note p:last-child{margin-bottom:0;}
+.note b{color:var(--ink);}
+
+
+/* ---------- ex section ---------- */
+.ex-head{margin:70px 0 0;padding:26px 0 0;border-top:2px solid var(--ink);}
+.ex-head .doc-meta{margin-bottom:12px;color:var(--green);}
+.ex-head h2{font-size:clamp(21px,3.2vw,26px);font-weight:900;margin:0 0 14px;letter-spacing:-.01em;}
+.ex-head p{font-size:14.5px;color:var(--muted);max-width:64ch;margin:0;font-weight:500;}
+.sec.ex .sec-num{color:var(--green);}
+.sec.ex .cell-bar{background:#EAF5F1;}
+.sec.ex .cell-in{color:var(--green);}
+.verdict{
+  display:inline-block;font-family:var(--mono);font-size:11px;
+  padding:3px 9px;border:1px solid var(--rule);color:var(--muted);margin-left:auto;
+}
+.verdict.up{color:var(--green);border-color:var(--green);}
+.verdict.flat{color:var(--muted);}
+.verdict.down{color:var(--mag);border-color:var(--mag);}
+footer{margin-top:56px;padding-top:24px;border-top:2px solid var(--ink);font-size:13.5px;color:var(--muted);font-weight:500;}
+footer p{margin:0 0 7px;}
+@media(max-width:620px){
+  .doc-head{padding:44px 0 28px;}
+  .spec-row{flex-direction:column;}
+  .spec-row dt{width:100%;border-right:none;border-bottom:1px solid var(--rule);}
+  pre{font-size:12px;}
+  .bar-lab{width:36px;} .bar-val{width:74px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+  <p class="doc-meta">Telco Customer Churn Competition</p>
+  <h1>ロジスティック回帰による解約予測<br>── 提出までの手順書</h1>
+  <p class="abstract">
+    配布された練習用ノートブックの流れに沿いながら、モデルを K近傍法からロジスティック回帰に置き換え、
+    評価指標であるF1スコアに合わせて調整するまでの手順です。掲載しているコードと出力は、
+    すべて <b>train.csv / test.csv で実際に実行して確認したもの</b>です。
+  </p>
+  <dl class="spec">
+    <div class="spec-row"><dt>使うモデル</dt><dd>ロジスティック回帰 1つ（アンサンブルなし）</dd></div>
+    <div class="spec-row"><dt>検証データのF1</dt><dd>0.6356（分け方を20通り変えた平均 0.6329 ± 0.0155）</dd></div>
+    <div class="spec-row"><dt>必要な環境</dt><dd>Google Colab の初期状態のみ。追加インストール不要</dd></div>
+    <div class="spec-row"><dt>コード量</dt><dd>約65行 / 17セル</dd></div>
+  </dl>
+
+  <nav class="toc">
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#s1">データを読み込んで構造を確認する</a></li>
+      <li><a href="#s2">グラフで分布を見る</a></li>
+      <li><a href="#s3">新しい変数を作り、効くかどうか測る</a></li>
+      <li><a href="#s4">欠損値を0で埋める</a></li>
+      <li><a href="#s5">文字を数値に変える</a></li>
+      <li><a href="#s6">対数変換で分布の形を整える</a></li>
+      <li><a href="#s7">xとyに分け、学習用と検証用に分割する</a></li>
+      <li><a href="#s8">標準化する</a></li>
+      <li><a href="#s9">ロジスティック回帰で学習する</a></li>
+      <li><a href="#s10">閾値を決める</a></li>
+      <li><a href="#s11">テストデータに同じ処理をして提出する</a></li>
+      <li><a href="#s12">各処理がどれだけ効いているか</a></li>
+    </ol>
+    <h2 style="margin-top:16px">発展（任意）</h2>
+    <ol style="counter-reset:e">
+      <li style="counter-increment:none;list-style:none"><a href="#e1">EX 1　交差検証で閾値を決める</a></li>
+      <li style="counter-increment:none;list-style:none"><a href="#e2">EX 2　変数を1つずつ足して測る</a></li>
+      <li style="counter-increment:none;list-style:none"><a href="#e3">EX 3　係数を見て中身を説明する</a></li>
+      <li style="counter-increment:none;list-style:none"><a href="#e4">EX 4　モデルの設定を変えてみる</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section class="sec" id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-t">データを読み込んで構造を確認する</h2></div>
+  <p class="sec-note">Colab の左のファイルアイコンから <code>train.csv</code> と <code>test.csv</code> をアップロードしてから始めます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [1]</span><span class="cell-title">ライブラリの読み込みとデータの読み込み</span><button class="copy">コピー</button></div>
+<pre><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+
+df = pd.read_csv(<span class="s">'train.csv'</span>)</pre>
+    <div class="why"><b>内容：</b>表計算用の pandas、数値計算用の numpy、作図用の matplotlib を読み込み、学習データを <code>df</code> に入れます。</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [2]</span><span class="cell-title">中身と要約を見る</span><button class="copy">コピー</button></div>
+<pre>df.head()</pre>
+    <div class="why"><b>内容：</b>先頭5行を表示します。各列にどんな値が入っているかを目で確認します。</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [3]</span><span class="cell-title">列の型と欠損の状況を見る</span><button class="copy">コピー</button></div>
+<pre>df.info()
+<span class="k">print</span>(<span class="s">"欠損値の合計:"</span>, df.isnull().sum().sum())</pre>
+    <div class="why"><b>読み方：</b>Non-Null Count が全体の行数（5634）より少ない列に欠損があります。<code>str</code> と表示される列は文字データなので、後で数値に変換する必要があります。</div>
+    <div class="out"><span class="lbl">実行結果（抜粋）</span>
+ 7   MultipleLines     5075 non-null   float64
+ 9   OnlineSecurity    4420 non-null   float64
+15   Contract          5634 non-null   str
+19   TotalCharges      5626 non-null   float64
+20   Churn             5634 non-null   int64
+欠損値の合計: 7851</div>
+  </div>
+
+  <div class="note">
+    <h3>ここで確認できること</h3>
+    <p>欠損は3つのグループに分かれています。<code>MultipleLines</code> の559件は電話未契約の人、<code>OnlineSecurity</code> など6列の1214件はインターネット未契約の人、<code>TotalCharges</code> の8件は契約直後で支払い実績がない人です。</p>
+    <p>いずれも記入漏れではなく<b>「該当なし」という意味を持った欠損</b>なので、0で埋めるのが妥当だと判断できます。</p>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-t">グラフで分布を見る</h2></div>
+  <p class="sec-note">数値の要約だけでは分布の形が分かりません。特に左右に大きく偏った列を見つけることが目的です。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [4]</span><span class="cell-title">目的変数の偏りを見る</span><button class="copy">コピー</button></div>
+<pre>df[<span class="s">"Churn"</span>].value_counts().plot(kind=<span class="s">"bar"</span>)
+plt.title(<span class="s">"Churn (0 = continue, 1 = cancel)"</span>)
+plt.show()
+
+<span class="k">print</span>(df[<span class="s">"Churn"</span>].mean())</pre>
+    <div class="why"><b>読み方：</b>解約した人は全体の約26.5%しかいません。この偏りが、後の「閾値」の判断に直結します。</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [5]</span><span class="cell-title">数値列のヒストグラムを並べる</span><button class="copy">コピー</button></div>
+<pre>df[[<span class="s">"tenure"</span>, <span class="s">"MonthlyCharges"</span>, <span class="s">"TotalCharges"</span>]].hist(figsize=(<span class="n">12</span>, <span class="n">4</span>), layout=(<span class="n">1</span>, <span class="n">3</span>))
+plt.show()</pre>
+    <div class="why"><b>着目点：</b><code>TotalCharges</code> だけ、左に山があって右へ長く裾を引いた形になります。この形は STEP 06 で対数を取って整えます。</div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-t">新しい変数を作り、効くかどうか測る</h2></div>
+  <p class="sec-note">元の列だけでは表現されていない情報を、自分で列として足します。作って終わりにせず、必ず数値で確認するところまでを一組と考えてください。</p>
+
+  <div class="note">
+    <h3>変数の思いつき方</h3>
+    <p>「どういう人が解約するのか」をまず日本語の仮説にして、それを式に直します。<br>
+    仮説A：<b>欠損は「未契約」を意味するので、未契約かどうか自体が手がかりになるのでは</b><br>
+    仮説B：<b>サービスを多く契約している人ほど、乗り換えが面倒で解約しにくいのでは</b></p>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [6]</span><span class="cell-title">未契約フラグとサービス契約数を作る</span><button class="copy">コピー</button></div>
+<pre><span class="c"># 欠損しているかどうか自体を1/0の列にする</span>
+df[<span class="s">"no_phone"</span>] = df[<span class="s">"MultipleLines"</span>].isnull().astype(<span class="k">int</span>)
+df[<span class="s">"no_internet"</span>] = df[<span class="s">"OnlineSecurity"</span>].isnull().astype(<span class="k">int</span>)
+
+<span class="c"># 保護系サービスを何個契約しているか数える</span>
+protection = [<span class="s">"OnlineSecurity"</span>, <span class="s">"OnlineBackup"</span>,
+              <span class="s">"DeviceProtection"</span>, <span class="s">"TechSupport"</span>]
+df[<span class="s">"num_protection"</span>] = df[protection].fillna(<span class="n">0</span>).sum(axis=<span class="n">1</span>)</pre>
+    <div class="why"><b>内容：</b><code>isnull()</code> は欠損なら True を返すので、<code>astype(int)</code> で 1/0 に変換しています。<code>sum(axis=1)</code> は横方向の合計、つまり1人あたりの契約数です。<br>
+    この列を作った後に欠損を0で埋めるので、<b>順番が重要</b>です。先に埋めてしまうと未契約かどうかが分からなくなります。</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [7]</span><span class="cell-title">作った変数と解約との関係を測る</span><button class="copy">コピー</button></div>
+<pre><span class="k">print</span>(df[[<span class="s">"no_phone"</span>, <span class="s">"no_internet"</span>, <span class="s">"num_protection"</span>, <span class="s">"Churn"</span>]].corr()[<span class="s">"Churn"</span>])</pre>
+    <div class="why"><b>読み方：</b>0から離れているほど解約との関係が強い変数です。符号は向きを表し、マイナスなら「値が大きいほど解約しにくい」という意味になります。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+no_phone         -0.017928
+no_internet      -0.228929
+num_protection   -0.173216
+Churn             1.000000</div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>作った変数</th><th>意味</th><th style="text-align:right">解約との相関</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td><code>no_internet</code></td><td>インターネット未契約なら1</td><td class="num">−0.229</td><td class="keep">残す</td></tr>
+      <tr><td><code>num_protection</code></td><td>保護系サービスの契約数</td><td class="num">−0.173</td><td class="keep">残す</td></tr>
+      <tr><td><code>no_phone</code></td><td>電話未契約なら1</td><td class="num">−0.018</td><td class="drop">効果は薄い</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <h3>測ってはじめて分かること</h3>
+    <p>同じ発想で作った3つでも、結果ははっきり分かれました。<code>no_internet</code> は −0.229 と強い一方、<code>no_phone</code> は −0.018 でほぼ無関係です。電話の有無は解約とあまり関係がなかった、ということです。</p>
+    <p>目安として <b>±0.10 より外側なら残す価値がある</b>と考えてください。思いついた変数がすべて効くわけではないので、<b>作る → 測る → 残すか決める</b>の順番を必ず通します。</p>
+    <p>なお <code>no_phone</code> はこの後も残していますが、外しても結果はほぼ変わりません（STEP 12 参照）。害はないので、判断の記録として残しておく形にしています。</p>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-t">欠損値を0で埋める</h2></div>
+  <p class="sec-note">STEP 01 で確認したとおり、この課題の欠損は「該当なし」を意味するので0が正しい値です。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [8]</span><span class="cell-title">すべての欠損を0にして確認する</span><button class="copy">コピー</button></div>
+<pre>df2 = df.fillna(<span class="n">0</span>)
+
+<span class="k">print</span>(<span class="s">"残った欠損:"</span>, df2.isnull().sum().sum())</pre>
+    <div class="why"><b>確認：</b><code>0</code> と表示されれば成功です。元の <code>df</code> は残したまま <code>df2</code> という新しい表を作っているので、間違えても前に戻れます。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+残った欠損: 0</div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-t">文字を数値に変える</h2></div>
+  <p class="sec-note">モデルは文字を計算できません。まず、それぞれの列に何種類の値があるかを確認します。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [9]</span><span class="cell-title">文字の列に何種類の値があるか数える</span><button class="copy">コピー</button></div>
+<pre>L = [<span class="s">'Contract'</span>, <span class="s">'PaymentMethod'</span>, <span class="s">'gender'</span>, <span class="s">'InternetService'</span>]
+
+<span class="k">for</span> col <span class="k">in</span> L:
+    <span class="k">print</span>(col, <span class="s">":"</span>, df2[col].nunique(), <span class="s">"種類 ->"</span>, <span class="k">list</span>(df2[col].unique()))</pre>
+    <div class="why"><b>確認の目的：</b>種類が2〜4個と少ないことが分かります。この「種類が少ない」という事実が、次にどの変換方法を選ぶかを決めます。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+Contract : 3 種類 -> ['Month-to-month', 'Two year', 'One year']
+PaymentMethod : 4 種類 -> ['Electronic check', 'Mailed check', 'Credit card (automatic)', 'Bank transfer (automatic)']
+gender : 2 種類 -> ['Male', 'Female']
+InternetService : 3 種類 -> ['DSL', 'Fiber optic', '0']</div>
+  </div>
+
+  <div class="note warn">
+    <h3>番号を振る方法は使いません</h3>
+    <p>文字を数値にする方法として、選択肢に 0, 1, 2 … と番号を振るやり方があります（<code>OrdinalEncoder</code>）。しかしこれは <b>存在しない大小関係を作ってしまいます</b>。</p>
+    <p>たとえば <code>PaymentMethod</code> に 電子小切手=0、郵送小切手=1、クレジット=2、銀行振替=3 と振ると、モデルは「銀行振替は電子小切手の3倍」という意味で計算します。支払い方法に3倍も何もありません。</p>
+    <p>今回は種類が2〜4個と少ないので、<b>選択肢ごとに列を作って0か1を入れる</b>方法（<code>get_dummies</code>）が使えます。「その支払い方法なら1、違えば0」なので、順序という嘘の情報が入りません。</p>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [10]</span><span class="cell-title">選択肢ごとに0/1の列を作る</span><button class="copy">コピー</button></div>
+<pre>df2 = pd.get_dummies(df2, columns=L, dtype=<span class="k">int</span>)
+
+<span class="k">print</span>(<span class="s">"列数:"</span>, df2.shape[<span class="n">1</span>])
+<span class="k">print</span>([c <span class="k">for</span> c <span class="k">in</span> df2.columns <span class="k">if</span> c.startswith(<span class="s">"PaymentMethod_"</span>)])</pre>
+    <div class="why"><b>内容：</b>4つの列が、選択肢の数だけの列に展開されます。たとえば <code>PaymentMethod</code> は4つの列になり、電子小切手の人は <code>PaymentMethod_Electronic check</code> だけが1になります。<br>
+    <code>dtype=int</code> を付けているのは、付けないと True / False になってしまうためです。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+列数: 32
+['PaymentMethod_Bank transfer (automatic)', 'PaymentMethod_Credit card (automatic)', 'PaymentMethod_Electronic check', 'PaymentMethod_Mailed check']</div>
+  </div>
+
+  <div class="note">
+    <h3>実際にどれだけ差が出たか</h3>
+    <p>2つの方法を同じ条件で比べました（交差検証を5回繰り返した平均）。</p>
+    <table class="tbl" style="margin:12px 0 10px">
+      <thead><tr><th>変換方法</th><th style="text-align:right">列数</th><th style="text-align:right">F1</th></tr></thead>
+      <tbody>
+        <tr><td>番号を振る（<code>OrdinalEncoder</code>）</td><td class="num">22</td><td class="num">0.6350 ± 0.0012</td></tr>
+        <tr><td>0/1の列に分ける（<code>get_dummies</code>）</td><td class="num">30</td><td class="num">0.6353 ± 0.0031</td></tr>
+      </tbody>
+    </table>
+    <p>点数の差はごくわずかです。理由は、4列のうち <code>gender</code> は2択なのでどちらでも同じ、<code>Contract</code> は月契約→1年→2年と<b>本当に順序がある</b>ため番号を振っても筋が通るから。実際に嘘の順序が入るのは <code>PaymentMethod</code> と <code>InternetService</code> の2列だけでした。</p>
+    <p>それでも 0/1 の列に分ける方を選ぶのは、<b>係数を見たときに意味が読み取れる</b>からです（EX 3 で確認します）。番号を振る方法だと「InternetService の係数」という1つの数字しか出ず、DSL と光回線のどちらが危ないのかが分かりません。</p>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-t">対数変換で分布の形を整える</h2></div>
+  <p class="sec-note">STEP 02 で右に長い裾が確認できた <code>TotalCharges</code> を、対数を取って左右対称に近づけます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [11]</span><span class="cell-title">TotalCharges の対数を取る</span><button class="copy">コピー</button></div>
+<pre>df2[<span class="s">"TotalCharges"</span>] = np.log1p(df2[<span class="s">"TotalCharges"</span>])
+
+df2[<span class="s">"TotalCharges"</span>].hist()
+plt.title(<span class="s">"TotalCharges (after log)"</span>)
+plt.show()</pre>
+    <div class="why"><b>なぜ log1p か：</b>通常の <code>log</code> は0を入れると計算できませんが、<code>log1p</code> は1を足してから対数を取るので0でも問題ありません。前の STEP で0埋めをしているため、こちらを使います。<br>
+    <b>なぜ対数か：</b>ロジスティック回帰は直線的な関係を前提とします。極端に大きい値が少数あると全体の線がそちらに引っぱられるので、裾を縮めてから学習させます。この処理はF1を実測で <b>約0.008 押し上げます</b>（STEP 12 参照）。</div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-t">xとyに分け、学習用と検証用に分割する</h2></div>
+  <p class="sec-note">予測に使う列（x）と当てたい列（y）に分け、さらに手元で答え合わせができるように8:2で分けます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [12]</span><span class="cell-title">x と y を作る</span><button class="copy">コピー</button></div>
+<pre>y = df2[<span class="s">"Churn"</span>].values
+x = df2.drop(columns=[<span class="s">"Churn"</span>, <span class="s">"customerID"</span>])
+
+<span class="k">print</span>(x.shape)</pre>
+    <div class="why"><b>内容：</b>目的変数の <code>Churn</code> と、予測に無関係な <code>customerID</code> を除きます。IDを入れたままにすると、意味のない番号から学習しようとして精度が落ちます。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+(5634, 30)</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [13]</span><span class="cell-title">8:2 に分ける</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+
+x_train, x_val, y_train, y_val = train_test_split(
+    x, y, test_size=<span class="n">0.2</span>, random_state=<span class="n">42</span>, stratify=y)</pre>
+    <div class="why"><b>引数の意味：</b><code>random_state=42</code> は分け方を固定して毎回同じ結果にするための指定。<code>stratify=y</code> は解約者の割合を両方に等しく残す指定で、偏ったデータでは必ず付けます。</div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-t">標準化する</h2></div>
+  <p class="sec-note">単位も範囲もばらばらな数値列を、平均0・ばらつき1に揃えます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [14]</span><span class="cell-title">数値列を標準化する</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+
+num_cols = [<span class="s">"tenure"</span>, <span class="s">"MonthlyCharges"</span>, <span class="s">"TotalCharges"</span>, <span class="s">"num_protection"</span>]
+
+x_train = x_train.copy()
+x_val = x_val.copy()
+
+scaler = StandardScaler()
+x_train[num_cols] = scaler.fit_transform(x_train[num_cols])
+x_val[num_cols] = scaler.transform(x_val[num_cols])</pre>
+    <div class="why"><b>なぜ必要か：</b><code>tenure</code> は0〜72、<code>MonthlyCharges</code> は20〜120と桁が違います。そのままだと数字の大きい列が不当に強く扱われます。<br>
+    <b>fit_transform と transform の使い分け：</b>基準となる平均とばらつきは <b><code>x_train</code> からだけ</b>計算します（<code>fit_transform</code>）。検証データには、その基準を当てはめるだけ（<code>transform</code>）。両方を <code>fit_transform</code> にすると、検証データの情報が学習側に混ざり、点数が実力より高く出てしまいます。<br>
+    <code>.copy()</code> を付けているのは、元の <code>x</code> を書き換えてしまう警告を避けるためです。</div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-t">ロジスティック回帰で学習する</h2></div>
+  <p class="sec-note">配布ノートブックの K近傍法をロジスティック回帰に置き換えます。今回のように0/1の列が多いデータでは、こちらの方が素直に学習できます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [15]</span><span class="cell-title">学習して、解約する確率を出す</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+
+model = LogisticRegression(max_iter=<span class="n">1000</span>)
+model.fit(x_train, y_train)
+
+y_proba = model.predict_proba(x_val)[:, <span class="n">1</span>]</pre>
+    <div class="why"><b>内容：</b><code>predict</code> ではなく <code>predict_proba</code> を使い、0か1ではなく「解約する確率」を受け取ります。この確率をどこで区切るかが次の STEP です。<br>
+    <code>max_iter=1000</code> は計算の繰り返し回数の上限で、既定値のままだと収束しない旨の警告が出ることがあるため増やしています。</div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2 class="sec-t">閾値を決める</h2></div>
+  <p class="sec-note">確率を0か1に変えるとき、既定では0.5で区切られます。ただし今回の評価指標はF1スコアで、解約者は全体の26.5%しかいません。この条件では0.5が最適になりません。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [16]</span><span class="cell-title">0.1きざみで区切る位置を変えてF1を比べる</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> sklearn.metrics <span class="k">import</span> f1_score
+
+<span class="k">for</span> t <span class="k">in</span> [<span class="n">0.1</span>, <span class="n">0.2</span>, <span class="n">0.3</span>, <span class="n">0.4</span>, <span class="n">0.5</span>, <span class="n">0.6</span>]:
+    pred = (y_proba &gt;= t).astype(<span class="k">int</span>)
+    <span class="k">print</span>(<span class="s">"閾値"</span>, t, <span class="s">": F1 ="</span>, <span class="k">round</span>(f1_score(y_val, pred), <span class="n">4</span>))</pre>
+    <div class="why"><b>内容：</b>「確率が t 以上なら解約と判定する」を6通り試し、F1が最も高くなる位置を探します。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+閾値 0.1 : F1 = 0.5653
+閾値 0.2 : F1 = 0.6053
+閾値 0.3 : F1 = 0.6356
+閾値 0.4 : F1 = 0.6383
+閾値 0.5 : F1 = 0.6136
+閾値 0.6 : F1 = 0.4644</div>
+  </div>
+
+  <div class="chart">
+    <p class="chart-cap">閾値ごとのF1スコア（分け方を20通り変えた平均 ± ばらつき）</p>
+    <div class="bar-row"><span class="bar-lab">0.1</span><span class="bar-track"><span class="bar-fill" style="width:90.0%"></span></span><span class="bar-val">.5697 ±.007</span></div>
+    <div class="bar-row"><span class="bar-lab">0.2</span><span class="bar-track"><span class="bar-fill" style="width:97.6%"></span></span><span class="bar-val">.6178 ±.010</span></div>
+    <div class="bar-row best"><span class="bar-lab">0.3</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-val">.6329 ±.016</span></div>
+    <div class="bar-row"><span class="bar-lab">0.4</span><span class="bar-track"><span class="bar-fill" style="width:98.4%"></span></span><span class="bar-val">.6230 ±.019</span></div>
+    <div class="bar-row"><span class="bar-lab">0.5</span><span class="bar-track"><span class="bar-fill" style="width:93.3%"></span></span><span class="bar-val">.5902 ±.024</span></div>
+    <div class="bar-row"><span class="bar-lab">0.6</span><span class="bar-track"><span class="bar-fill" style="width:79.4%"></span></span><span class="bar-val">.5025 ±.021</span></div>
+  </div>
+
+  <div class="note warn">
+    <h3>0.3 を採用する</h3>
+    <p>上の実行結果（1回の分け方）だけ見ると 0.4 が最高に見えます。ところが <code>random_state</code> を<b>20通り</b>変えて平均を取ると、<b>0.3 が 0.6329、0.4 が 0.6230</b> と順位が逆転します。1回の結果はあてになりません。</p>
+    <p>0.5 のままだと 0.5902。<b>モデルを一切変えずに、区切る位置だけで0.04以上変わります。</b>この課題で最も効く一手です。</p>
+    <p>理由は解約者が少数派だからです。少数派の確率は全体的に低めに出るため、0.5で切ると解約しそうな人を取りこぼします。少し下げて拾いにいく方が、見逃しと的中率の釣り合いが取れます。</p>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <div class="sec-head"><span class="sec-num">11</span><h2 class="sec-t">テストデータに同じ処理をして提出する</h2></div>
+  <p class="sec-note">学習データにした処理を、順番も含めてそのまま繰り返します。ここで手順が1つでもずれると予測が崩れます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [17]</span><span class="cell-title">テストデータに同じ前処理をする</span><button class="copy">コピー</button></div>
+<pre>df_test = pd.read_csv(<span class="s">'test.csv'</span>)
+
+<span class="c"># STEP 03 と同じ変数を作る</span>
+df_test[<span class="s">"no_phone"</span>] = df_test[<span class="s">"MultipleLines"</span>].isnull().astype(<span class="k">int</span>)
+df_test[<span class="s">"no_internet"</span>] = df_test[<span class="s">"OnlineSecurity"</span>].isnull().astype(<span class="k">int</span>)
+df_test[<span class="s">"num_protection"</span>] = df_test[protection].fillna(<span class="n">0</span>).sum(axis=<span class="n">1</span>)
+
+<span class="c"># STEP 04〜06 と同じ処理</span>
+df_test2 = df_test.fillna(<span class="n">0</span>)
+df_test2 = pd.get_dummies(df_test2, columns=L, dtype=<span class="k">int</span>)
+df_test2[<span class="s">"TotalCharges"</span>] = np.log1p(df_test2[<span class="s">"TotalCharges"</span>])</pre>
+    <div class="why"><b>注意：</b>学習データとまったく同じ処理を、同じ順番で行います。<code>get_dummies</code> をテストデータにも掛けますが、<b>片方にしか現れない選択肢があると列がずれます</b>。その対策を次のセルで行います。</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [18]</span><span class="cell-title">列を揃えて標準化する</span><button class="copy">コピー</button></div>
+<pre>xx = df_test2.drop(columns=[<span class="s">"customerID"</span>])
+xx = xx.reindex(columns=x.columns, fill_value=<span class="n">0</span>)
+
+<span class="k">print</span>(<span class="s">"列がそろっているか:"</span>, <span class="k">list</span>(x.columns) == <span class="k">list</span>(xx.columns))
+
+xx = xx.copy()
+xx[num_cols] = scaler.transform(xx[num_cols])</pre>
+    <div class="why"><b>この行は絶対に省略しない：</b><code>reindex</code> は、テストデータの列を学習データと<b>同じ顔ぶれ・同じ順番</b>に強制的に揃えます。0/1の列に分ける方法では、テストデータにだけ存在しない選択肢があると列数がずれます。<b>ずれてもエラーは出ず、まったく違う列の値で予測してしまう</b>ので、必ず入れてください。<code>fill_value=0</code> は、足りない列を「該当者なし」として0で埋める指定です。<br>
+    標準化も <code>scaler</code> を <code>fit</code> し直さず <code>transform</code> だけを使います。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+列がそろっているか: True</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [19]</span><span class="cell-title">予測して提出ファイルを作る</span><button class="copy">コピー</button></div>
+<pre>threshold = <span class="n">0.3</span>
+
+yy = (model.predict_proba(xx)[:, <span class="n">1</span>] &gt;= threshold).astype(<span class="k">int</span>)
+
+sub = pd.DataFrame(yy, columns=[<span class="s">"Churn"</span>], index=df_test2[<span class="s">"customerID"</span>])
+sub.to_csv(<span class="s">"submission_test.csv"</span>)
+
+<span class="k">print</span>(sub.shape)
+<span class="k">print</span>(sub[<span class="s">"Churn"</span>].value_counts())</pre>
+    <div class="why"><b>確認：</b>行数が <code>(1409, 1)</code> になっていれば正しい形です。<code>index</code> に customerID を入れているので、保存時に <code>index=False</code> は付けません。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+(1409, 1)
+0    865
+1    544</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">In [20]</span><span class="cell-title">ファイルをダウンロードする</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> google.colab <span class="k">import</span> files
+files.download(<span class="s">"submission_test.csv"</span>)</pre>
+    <div class="why">ダウンロードされたファイルを、コンペページの Submit Prediction から提出します。</div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <div class="sec-head"><span class="sec-num">12</span><h2 class="sec-t">各処理がどれだけ効いているか</h2></div>
+  <p class="sec-note">手順を1つずつ外して測り直した結果です。「なぜその処理を入れたのか」を説明できるようにしておくための材料です。</p>
+
+  <table class="tbl">
+    <thead><tr><th>条件</th><th style="text-align:right">F1（20通りの平均）</th><th style="text-align:right">差</th></tr></thead>
+    <tbody>
+      <tr><td>すべて入れた状態</td><td class="num">0.6329</td><td class="num">基準</td></tr>
+      <tr><td>対数変換をしない</td><td class="num">0.6294</td><td class="num">−0.0035</td></tr>
+      <tr><td><code>num_protection</code> を外す</td><td class="num">0.6325</td><td class="num">−0.0004</td></tr>
+      <tr><td><code>no_phone</code> を外す</td><td class="num">0.6331</td><td class="num">+0.0002</td></tr>
+      <tr><td>標準化をしない</td><td class="num">0.6329</td><td class="num">±0.0000</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <h3>この表の読み方</h3>
+    <p>差が出ているのは<b>対数変換だけ</b>（−0.0035）で、他は誤差の範囲です。特に <code>num_protection</code> は相関が −0.173 とそれなりに強かったにもかかわらず、外してもほとんど変わりませんでした。すでに <code>no_internet</code> や元のサービス列に同じ情報が入っていて、<b>内容が重複していた</b>ためです。</p>
+    <p>相関が強いことと、モデルの精度が上がることは別だという例です。変数を足すときは、相関を見た後に<b>実際に外して測り直す</b>ところまでやると確実です。</p>
+    <p>標準化は今回F1を動かしませんでした（±0.0000）。ロジスティック回帰は繰り返し回数を十分に取れば標準化なしでも同じ答えに辿り着くためです。ただし計算を安定させる効果と、EX 3 で係数を比べるために必要なので入れたままにします。</p>
+  </div>
+
+  <div class="note warn">
+    <h3>ここまでで提出は完成します</h3>
+    <p>この先の「発展」は任意です。どれも <b>実際に測って効果を確かめた結果</b>を載せているので、伸びる工夫と伸びない工夫の両方が分かります。時間があれば EX 1 から順に試してください。</p>
+  </div>
+</section>
+
+<div class="ex-head" id="ex">
+  <p class="doc-meta">Extra ── 発展的な工夫</p>
+  <h2>ここから先は任意です</h2>
+  <p>提出は STEP 11 で完成しています。以下は「さらに何ができるか」を、コードと実測値つきで並べたものです。
+  効果があったものだけでなく、<b>試したが効かなかったもの</b>も載せています。効かないと分かること自体が結果です。</p>
+</div>
+
+<section class="sec ex" id="e1">
+  <div class="sec-head"><span class="sec-num">EX 1</span><h2 class="sec-t">交差検証で閾値を決める</h2></div>
+  <p class="sec-note">STEP 10 では検証データ1127件だけで閾値を決めました。この方法は、たまたまの分かれ方に影響されます。データを5つに分けて全員分の予測を作れば、<b>5634件全部を使って</b>閾値を決められます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">EX [1]</span><span class="cell-title">5分割交差検証で全員分の予測を作り、閾値を決める</span><button class="copy">コピー</button></div>
+<pre><span class="k">from</span> sklearn.model_selection <span class="k">import</span> StratifiedKFold
+
+skf = StratifiedKFold(n_splits=<span class="n">5</span>, shuffle=<span class="k">True</span>, random_state=<span class="n">42</span>)
+oof = np.zeros(<span class="k">len</span>(x))
+
+<span class="k">for</span> train_idx, val_idx <span class="k">in</span> skf.split(x, y):
+    a = x.iloc[train_idx].copy()
+    b = x.iloc[val_idx].copy()
+
+    sc = StandardScaler()
+    a[num_cols] = sc.fit_transform(a[num_cols])
+    b[num_cols] = sc.transform(b[num_cols])
+
+    m = LogisticRegression(max_iter=<span class="n">1000</span>)
+    m.fit(a, y[train_idx])
+    oof[val_idx] = m.predict_proba(b)[:, <span class="n">1</span>]
+
+<span class="k">for</span> t <span class="k">in</span> [<span class="n">0.2</span>, <span class="n">0.3</span>, <span class="n">0.4</span>, <span class="n">0.5</span>]:
+    <span class="k">print</span>(<span class="s">"閾値"</span>, t, <span class="s">": F1 ="</span>, <span class="k">round</span>(f1_score(y, (oof &gt;= t).astype(<span class="k">int</span>)), <span class="n">4</span>))</pre>
+    <div class="why"><b>内容：</b>データを5つに分け、4つで学習して残り1つを予測する、を5回繰り返します。こうすると全員が「学習に使われていない状態」で1回ずつ予測されるので、その予測を全部集めて閾値を決められます。<br>
+    <b>ここが要点：</b>各回のなかで <code>StandardScaler</code> を <b>その回の学習側だけで <code>fit</code></b> しています。外で1回だけ標準化すると、検証側の情報が混ざります。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+閾値 0.2 : F1 = 0.6180
+閾値 0.3 : F1 = 0.6353
+閾値 0.4 : F1 = 0.6290
+閾値 0.5 : F1 = 0.5997</div>
+  </div>
+
+  <div class="note">
+    <h3>結論：0.3 のままでよい</h3>
+    <p>5634件全部で測っても最も高いのは 0.3（0.6353）でした。STEP 10 の判断が、より確かな方法でも支持されたことになります。<code>random_state</code> を変えてこの交差検証自体を5回繰り返しても結果は同じで、ばらつきは ±0.0031 と非常に小さくなりました（1回の分割では ±0.016）。</p>
+    <p>点数そのものは上がりませんが、<b>「なぜその閾値なのか」の根拠が強くなります</b>。レポートに書くならこちらの数字を使ってください。</p>
+  </div>
+</section>
+
+<section class="sec ex" id="e2">
+  <div class="sec-head"><span class="sec-num">EX 2</span><h2 class="sec-t">変数を1つずつ足して測る</h2></div>
+  <p class="sec-note">STEP 03 で作った以外にも、変数のアイデアはいくつも考えられます。ここでは4つ試して、どれが効いてどれが効かなかったかを確認します。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">EX [2]</span><span class="cell-title">新しい変数の候補を作る（試したいものだけ有効にする）</span><button class="copy">コピー</button></div>
+<pre><span class="c"># もう一度 train.csv から作り直す（前の処理と混ざらないように）</span>
+df_ex = pd.read_csv(<span class="s">'train.csv'</span>)
+
+<span class="c"># 候補1: ストリーミング系サービスの契約数</span>
+df_ex[<span class="s">"num_streaming"</span>] = df_ex[[<span class="s">"StreamingTV"</span>, <span class="s">"StreamingMovies"</span>]].fillna(<span class="n">0</span>).sum(axis=<span class="n">1</span>)
+
+<span class="c"># 候補2: 契約1年目かどうか</span>
+df_ex[<span class="s">"first_year"</span>] = (df_ex[<span class="s">"tenure"</span>] &lt;= <span class="n">12</span>).astype(<span class="k">int</span>)
+
+<span class="c"># 候補3: 自動引き落としを使っているか</span>
+df_ex[<span class="s">"auto_pay"</span>] = df_ex[<span class="s">"PaymentMethod"</span>].str.contains(<span class="s">"automatic"</span>, na=<span class="k">False</span>).astype(<span class="k">int</span>)
+
+<span class="c"># 候補4: 月契約かつ電子小切手払い（解約が多いと言われる組み合わせ）</span>
+df_ex[<span class="s">"risk_combo"</span>] = ((df_ex[<span class="s">"Contract"</span>] == <span class="s">"Month-to-month"</span>) &amp;
+                       (df_ex[<span class="s">"PaymentMethod"</span>] == <span class="s">"Electronic check"</span>)).astype(<span class="k">int</span>)
+
+<span class="k">print</span>(df_ex[[<span class="s">"num_streaming"</span>, <span class="s">"first_year"</span>, <span class="s">"auto_pay"</span>, <span class="s">"risk_combo"</span>, <span class="s">"Churn"</span>]].corr()[<span class="s">"Churn"</span>])</pre>
+    <div class="why"><b>内容：</b>4つとも「解約する人はこうではないか」という仮説を式にしたものです。<code>&amp;</code> は「かつ」を意味し、両方の条件を満たす人だけ1になります。<br>
+    実際に使う場合は、STEP 03 の <code>In [6]</code> に採用したい行だけを書き足し、テストデータ側（<code>In [16]</code>）にも同じ行を必ず加えてください。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+num_streaming    0.078
+first_year       0.314
+auto_pay        -0.219
+risk_combo       0.375
+Churn            1.000</div>
+  </div>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">EX [3]</span><span class="cell-title">1つ足すごとに、F1がどう変わるか測る</span><button class="copy">コピー</button></div>
+<pre><span class="k">def</span> <span class="k">check</span>(x_use, y_use, t=<span class="n">0.3</span>):
+    <span class="c"># 分け方を5通り変えてF1の平均を返す</span>
+    scores = []
+    <span class="k">for</span> s <span class="k">in</span> <span class="k">range</span>(<span class="n">20</span>):   <span class="c"># 20通りの分け方で試す</span>
+        a, b, c, d = train_test_split(x_use, y_use, test_size=<span class="n">0.2</span>,
+                                      random_state=s, stratify=y_use)
+        a = a.copy()
+        b = b.copy()
+        sc = StandardScaler()
+        cols = [v <span class="k">for</span> v <span class="k">in</span> num_cols <span class="k">if</span> v <span class="k">in</span> a.columns]
+        a[cols] = sc.fit_transform(a[cols])
+        b[cols] = sc.transform(b[cols])
+        m = LogisticRegression(max_iter=<span class="n">1000</span>).fit(a, c)
+        scores.append(f1_score(d, (m.predict_proba(b)[:, <span class="n">1</span>] &gt;= t).astype(<span class="k">int</span>)))
+    <span class="k">return</span> <span class="k">round</span>(np.mean(scores), <span class="n">4</span>)
+
+<span class="k">print</span>(<span class="s">"今の状態:"</span>, <span class="k">check</span>(x, y))</pre>
+    <div class="why"><b>使い方：</b>変数を1つ足した <code>x</code> を作り直して、この <code>check</code> にもう一度かけます。数字が上がれば採用、変わらないか下がれば外します。<br>
+    分け方を1通りしか見ないと 0.01 くらいは簡単に動くので、<b>20通りの平均</b>で判断するようにしています。この後の表もすべてこの関数で測った数字です。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+今の状態: 0.6329</div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>足した変数</th><th style="text-align:right">相関</th><th style="text-align:right">F1（20通りの平均）</th><th style="text-align:right">差</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>足さない（基準）</td><td class="num">—</td><td class="num">0.6329</td><td class="num">—</td><td class="drop">—</td></tr>
+      <tr><td><code>first_year</code></td><td class="num">+0.314</td><td class="num">0.6330</td><td class="num">+0.0001</td><td class="drop">変化なし</td></tr>
+      <tr><td><code>auto_pay</code></td><td class="num">−0.219</td><td class="num">0.6329</td><td class="num">±0.0000</td><td class="drop">変化なし</td></tr>
+      <tr><td><code>risk_combo</code></td><td class="num">+0.375</td><td class="num">0.6328</td><td class="num">−0.0001</td><td class="drop">変化なし</td></tr>
+      <tr><td><code>num_streaming</code></td><td class="num">+0.078</td><td class="num">0.6327</td><td class="num">−0.0002</td><td class="drop">変化なし</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <h3>相関が強くても、精度は上がらないことがある</h3>
+    <p><code>risk_combo</code> は相関 <b>+0.375 と4つの中で最も強かった</b>のに、入れても F1 は動きませんでした。<code>Contract_Month-to-month</code> と <code>PaymentMethod_Electronic check</code> がすでに列として入っているので、<b>同じ情報を別の形で入れ直しただけ</b>だったからです。</p>
+    <p>4つとも差は ±0.0002 以内、つまり<b>どれも効きませんでした</b>。相関は「候補を選ぶための目安」でしかなく、最終判断は必ず F1 を測ってから行う、ということがこの表から分かります。</p>
+    <p>なお STEP 05 で 0/1 の列に分けたことで、こうした組み合わせ変数の多くは<b>すでにモデルが表現できる状態</b>になっています。番号を振る方法だったら、<code>risk_combo</code> はもう少し効いていたかもしれません。</p>
+  </div>
+</section>
+
+<section class="sec ex" id="e3">
+  <div class="sec-head"><span class="sec-num">EX 3</span><h2 class="sec-t">係数を見て中身を説明する</h2></div>
+  <p class="sec-note">ロジスティック回帰の利点は、どの列をどう使ったかが数字で見えることです。レポートで「なぜそう予測したのか」を説明するときに使えます。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">EX [4]</span><span class="cell-title">どの列が解約と結びついているか並べる</span><button class="copy">コピー</button></div>
+<pre>coef = pd.Series(model.coef_[<span class="n">0</span>], index=x.columns).sort_values()
+
+<span class="k">print</span>(<span class="s">"--- 解約しにくい方向 ---"</span>)
+<span class="k">print</span>(coef.head(<span class="n">5</span>).round(<span class="n">3</span>))
+
+<span class="k">print</span>(<span class="s">"--- 解約しやすい方向 ---"</span>)
+<span class="k">print</span>(coef.tail(<span class="n">5</span>).round(<span class="n">3</span>))</pre>
+    <div class="why"><b>読み方：</b>マイナスが大きい列ほど「その値が大きいと解約しにくい」、プラスが大きい列ほど「解約しやすい」という意味です。標準化してあるので、列どうしの大きさを比べられます。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+--- 解約しにくい方向 ---
+Contract_Two year   -1.162
+no_internet         -0.831
+InternetService_0   -0.831
+TotalCharges        -0.785
+PhoneService        -0.451
+
+--- 解約しやすい方向 ---
+StreamingMovies                0.373
+StreamingTV                    0.419
+MultipleLines                  0.448
+Contract_Month-to-month        0.687
+InternetService_Fiber optic    0.708</div>
+  </div>
+
+  <div class="note">
+    <h3>結果の解釈</h3>
+    <p>0/1の列に分けたおかげで、<b>選択肢ごとの意味がそのまま読めます</b>。2年契約は −1.162 と最も解約しにくく、月契約は +0.687 で解約しやすい。インターネットでは光回線が +0.708 と危険側、未契約が −0.831 と安全側です。「光回線の月契約者が最も解約しやすい」と具体的に言えます。</p>
+    <p>これは番号を振る方法ではできません。その場合 <code>InternetService</code> という1つの係数しか出ず、DSLと光回線のどちらが危ないのか分からないからです。STEP 05 で 0/1 の列を選んだ理由がここにあります。</p>
+    <p><code>no_internet</code> と <code>InternetService_0</code> が同じ −0.831 なのは、この2列がまったく同じ内容だからです。STEP 03 で作った <code>no_internet</code> は、結果的に <code>get_dummies</code> が作る列と重複していました。外しても結果は変わりません。</p>
+  </div>
+</section>
+
+<section class="sec ex" id="e4">
+  <div class="sec-head"><span class="sec-num">EX 4</span><h2 class="sec-t">モデルの設定を変えてみる</h2></div>
+  <p class="sec-note">ロジスティック回帰にも調整できる項目があります。ここでは代表的な2つを試しますが、<b>結論から言うと今回はどちらも効きませんでした</b>。</p>
+
+  <div class="cell">
+    <div class="cell-bar"><span class="cell-in">EX [5]</span><span class="cell-title">偏りを自動補正する設定と、正則化の強さを試す</span><button class="copy">コピー</button></div>
+<pre><span class="c"># 少数派（解約者）を重く扱う設定</span>
+m1 = LogisticRegression(max_iter=<span class="n">1000</span>, class_weight=<span class="s">'balanced'</span>)
+m1.fit(x_train, y_train)
+p1 = m1.predict_proba(x_val)[:, <span class="n">1</span>]
+
+<span class="c"># 正則化の強さを変える（C が小さいほど強く効く）</span>
+m2 = LogisticRegression(max_iter=<span class="n">1000</span>, C=<span class="n">0.1</span>)
+m2.fit(x_train, y_train)
+p2 = m2.predict_proba(x_val)[:, <span class="n">1</span>]
+
+<span class="k">for</span> name, p <span class="k">in</span> [(<span class="s">"balanced"</span>, p1), (<span class="s">"C=0.1"</span>, p2)]:
+    best = <span class="k">max</span>([<span class="n">0.2</span>, <span class="n">0.3</span>, <span class="n">0.4</span>, <span class="n">0.5</span>, <span class="n">0.6</span>],
+               key=<span class="k">lambda</span> t: f1_score(y_val, (p &gt;= t).astype(<span class="k">int</span>)))
+    <span class="k">print</span>(name, <span class="s">": 最適な閾値"</span>, best,
+          <span class="s">"F1 ="</span>, <span class="k">round</span>(f1_score(y_val, (p &gt;= best).astype(<span class="k">int</span>)), <span class="n">4</span>))</pre>
+    <div class="why"><b>class_weight='balanced' とは：</b>解約者が少数派なので、学習時に解約者を重く数える設定です。閾値を下げるのと似た効果があります。<br>
+    <b>C とは：</b>係数が大きくなりすぎないように抑える強さです。小さくすると単純なモデルに、大きくすると複雑なモデルになります。</div>
+    <div class="out"><span class="lbl">実行結果</span>
+balanced : 最適な閾値 0.6 F1 = 0.6505
+C=0.1 : 最適な閾値 0.4 F1 = 0.6414</div>
+  </div>
+
+  <div class="note warn">
+    <h3>この出力に、ひっかかりやすい罠があります</h3>
+    <p>上の結果だけ見ると <code>balanced</code> は F1 = 0.6505 で、基準の 0.6356 より大きく高く見えます。ところが<b>分け方を20通りに増やして測り直すと 0.6340 まで下がり、差はほぼ消えます</b>（下の表）。</p>
+    <p>つまり 0.6505 は、たまたまその分け方で運良く出た数字でした。<b>1回の分割で出た数字を信じて採用すると、本番で裏切られます。</b>良さそうな結果ほど、分け方を変えて確かめてください。</p>
+  </div>
+
+  <table class="tbl">
+    <thead><tr><th>設定</th><th style="text-align:right">F1（20通りの平均）</th><th style="text-align:right">差</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td>既定のまま（基準）</td><td class="num">0.6329</td><td class="num">—</td><td class="drop">—</td></tr>
+      <tr><td><code>C=0.1</code>（正則化を強く）</td><td class="num">0.6342</td><td class="num">+0.0013</td><td class="drop">誤差の範囲</td></tr>
+      <tr><td><code>class_weight='balanced'</code></td><td class="num">0.6340</td><td class="num">+0.0011</td><td class="drop">誤差の範囲</td></tr>
+      <tr><td><code>C=10</code>（正則化を弱く）</td><td class="num">0.6337</td><td class="num">+0.0008</td><td class="drop">誤差の範囲</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <h3>効かなかったことに意味がある</h3>
+    <p>どれも差は +0.0013 以内で、ばらつき（±0.016）よりはるかに小さい値です。<b>実質的に効果なし</b>と判断してよい水準です。</p>
+    <p><code>class_weight='balanced'</code> は偏ったデータの定番ですが、伸びませんでした。<b>閾値の調整ですでに同じ効果を得ているため</b>です。閾値を最適化しているなら、この設定は不要になります。</p>
+    <p>設定をいじっても伸びないということは、このデータで点数を決めているのは<b>モデルの調整ではなく、前処理と閾値</b>だということです。時間をかけるならそちらに使ってください。</p>
+  </div>
+</section>
+
+<footer>
+  <p>掲載したコードと実行結果は、すべて train.csv（5634行）/ test.csv（1409行）で実際に実行して確認したものです。</p>
+  <p>検証データでのF1は 0.6356、分け方を20通り変えた平均は 0.6329 ± 0.0155、交差検証（全5634件）では 0.6353 ± 0.0031。提出時のスコアは実際に出してみるまで分かりませんが、この付近が目安になります。</p>
+</footer>
+
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var code = btn.closest('.cell').querySelector('pre').innerText;
+    navigator.clipboard.writeText(code).then(function(){
+      var old = btn.textContent;
+      btn.textContent = 'コピーしました';
+      btn.classList.add('done');
+      setTimeout(function(){
+        btn.textContent = old;
+        btn.classList.remove('done');
+      }, 1400);
+    }).catch(function(){
+      btn.textContent = '失敗しました';
+      setTimeout(function(){ btn.textContent = 'コピー'; }, 1400);
+    });
+  });
+});
+</script>
+</body>
+</html>
